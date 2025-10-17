@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPACE-Конструктор: Создание Учётной Политики</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #1e3a8a;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 20px;
+        }
+
+        .step {
+            margin-bottom: 30px;
+        }
+
+        .step h2 {
+            color: #1e3a8a;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .step-number {
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .block-grid {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .block-item {
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .block-item:hover {
+            border-color: #667eea;
+            background: #f8fafc;
+        }
+
+        .block-item.selected {
+            border-color: #667eea;
+            background: #eef2ff;
+        }
+
+        .block-item .block-number {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .block-item .block-title {
+            font-weight: 600;
+            color: #1e3a8a;
+            margin-bottom: 5px;
+        }
+
+        .block-item .block-text {
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: transform 0.2s;
+            margin-right: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #94a3b8;
+        }
+
+        .selected-count {
+            display: inline-block;
+            background: #10b981;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-left: 10px;
+        }
+
+        .result-box {
+            background: #f0fdf4;
+            border: 2px solid #10b981;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .result-box h3 {
+            color: #166534;
+            margin-bottom: 10px;
+        }
+
+        .result-box .policy-info {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #64748b;
+        }
+
+        .organization-info {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .organization-info strong {
+            color: #1e3a8a;
+        }
+
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>🏗️ SPACE-Конструктор</h1>
+            <div class="subtitle">Создание учётной политики для московской организации</div>
+
+            <div class="organization-info">
+                <strong>Организация:</strong> ГБОУ Школа №1<br>
+                <strong>ИНН:</strong> 7701234567<br>
+                <strong>Отрасль:</strong> Образование<br>
+                <strong>Тип учёта:</strong> Бюджетный
+            </div>
+
+            <!-- Шаг 1: Автоподбор -->
+            <div class="step">
+                <h2>
+                    <span class="step-number">1</span>
+                    Автоподбор блоков
+                </h2>
+                <p style="color: #64748b; margin-bottom: 15px;">
+                    Система автоматически подберёт блоки учётной политики для вашей организации
+                </p>
+                <button class="btn" onclick="autoSelectBlocks()">🔍 Подобрать блоки автоматически</button>
+            </div>
+
+            <!-- Шаг 2: Выбор блоков -->
+            <div class="step" id="blocksSection" style="display: none;">
+                <h2>
+                    <span class="step-number">2</span>
+                    Выберите блоки учётной политики
+                    <span class="selected-count" id="selectedCount">Выбрано: 0</span>
+                </h2>
+                <div id="blocksContainer" class="block-grid">
+                    <div class="loading">Загрузка блоков...</div>
+                </div>
+                <button class="btn" onclick="createPolicy()" id="createBtn" disabled>
+                    📄 Создать учётную политику
+                </button>
+            </div>
+
+            <!-- Шаг 3: Результат -->
+            <div id="resultSection" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        let blocks = [];
+        let selectedBlocks = [];
+
+        // Автоподбор блоков
+        async function autoSelectBlocks() {
+            try {
+                const response = await fetch('/api/policies/auto-select', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({})
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    blocks = data.blocks;
+                    selectedBlocks = blocks.map(b => b.id); // Выбрать все автоматически
+                    displayBlocks();
+                    document.getElementById('blocksSection').style.display = 'block';
+                    updateSelectedCount();
+                } else {
+                    alert('Ошибка: ' + data.error);
+                }
+            } catch (error) {
+                alert('Ошибка подключения: ' + error.message);
+            }
+        }
+
+        // Отображение блоков
+        function displayBlocks() {
+            const container = document.getElementById('blocksContainer');
+            
+            if (blocks.length === 0) {
+                container.innerHTML = '<div class="loading">Блоки не найдены</div>';
+                return;
+            }
+
+            container.innerHTML = blocks.map(block => `
+                <div class="block-item ${selectedBlocks.includes(block.id) ? 'selected' : ''}" 
+                     onclick="toggleBlock(${block.id})">
+                    <div class="block-number">Блок ${block.number}</div>
+                    <div class="block-title">${block.title}</div>
+                    <div class="block-text">${block.text}</div>
+                </div>
+            `).join('');
+        }
+
+        // Переключение выбора блока
+        function toggleBlock(blockId) {
+            const index = selectedBlocks.indexOf(blockId);
+            
+            if (index > -1) {
+                selectedBlocks.splice(index, 1);
+            } else {
+                selectedBlocks.push(blockId);
+            }
+
+            displayBlocks();
+            updateSelectedCount();
+        }
+
+        // Обновление счётчика
+        function updateSelectedCount() {
+            document.getElementById('selectedCount').textContent = 
+                `Выбрано: ${selectedBlocks.length}`;
+            
+            document.getElementById('createBtn').disabled = selectedBlocks.length === 0;
+        }
+
+        // Создание политики
+        async function createPolicy() {
+            if (selectedBlocks.length === 0) {
+                alert('Выберите хотя бы один блок');
+                return;
+            }
+
+            document.getElementById('createBtn').disabled = true;
+            document.getElementById('createBtn').textContent = 'Создание...';
+
+            try {
+                const response = await fetch('/api/policies/create', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ block_ids: selectedBlocks })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showResult(data.policy);
+                } else {
+                    alert('Ошибка: ' + data.error);
+                    document.getElementById('createBtn').disabled = false;
+                    document.getElementById('createBtn').textContent = '📄 Создать учётную политику';
+                }
+            } catch (error) {
+                alert('Ошибка: ' + error.message);
+                document.getElementById('createBtn').disabled = false;
+                document.getElementById('createBtn').textContent = '📄 Создать учётную политику';
+            }
+        }
+
+        // Показать результат
+        function showResult(policy) {
+            const selectedBlocksData = blocks.filter(b => selectedBlocks.includes(b.id));
+
+            const resultHTML = `
+                <div class="result-box">
+                    <h3>✅ Учётная политика создана успешно!</h3>
+                    <div class="policy-info">
+                        <strong>ID политики:</strong> ${policy.id}<br>
+                        <strong>Статус:</strong> ${policy.status}<br>
+                        <strong>Дата создания:</strong> ${new Date(policy.created_at).toLocaleString('ru-RU')}<br>
+                        <strong>Количество блоков:</strong> ${selectedBlocks.length}<br><br>
+                        
+                        <strong>Выбранные блоки:</strong>
+                        <ul style="margin-top: 10px;">
+                            ${selectedBlocksData.map(b => 
+                                `<li>${b.number}. ${b.title}</li>`
+                            ).join('')}
+                        </ul>
+                    </div>
+                    
+                    <div style="margin-top: 20px;">
+                        <button class="btn" onclick="viewPolicy(${policy.id})">
+                            👁️ Просмотреть политику
+                        </button>
+                        <button class="btn" onclick="location.reload()">
+                            🔄 Создать новую
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('resultSection').innerHTML = resultHTML;
+            document.getElementById('resultSection').style.display = 'block';
+            
+            // Прокрутка к результату
+            document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Просмотр созданной политики
+        async function viewPolicy(policyId) {
+            try {
+                const response = await fetch(`/api/policies/${policyId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Политика загружена!\n\n' + JSON.stringify(data.policy, null, 2));
+                }
+            } catch (error) {
+                alert('Ошибка: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

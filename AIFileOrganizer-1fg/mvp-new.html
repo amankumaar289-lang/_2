@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPACE-Конструктор: НОВАЯ ВЕРСИЯ с API</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .header h1 {
+            color: #1e3a8a;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            color: #64748b;
+            font-size: 1.1rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 15px;
+            background: #10b981;
+            color: white;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .main-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section h2 {
+            color: #1e3a8a;
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+
+        .api-demo {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .api-demo h3 {
+            color: #475569;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            font-family: monospace;
+            font-size: 0.9rem;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .result.success {
+            border-color: #10b981;
+            background: #f0fdf4;
+        }
+
+        .result.error {
+            border-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #475569;
+            font-weight: 500;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .endpoint-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .endpoint-item {
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .endpoint-item .method {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .endpoint-item .path {
+            font-family: monospace;
+            color: #475569;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏗️ SPACE-Конструктор</h1>
+            <div class="subtitle">Автоматизация создания учётных политик для московских организаций</div>
+            <div class="badge">НОВАЯ ВЕРСИЯ с 22 API endpoints</div>
+            <div style="margin-top: 15px; color: #64748b;">
+                <strong>Команда SPACE:</strong> Захар Кондратьев, Никита Мусиенко<br>
+                <strong>Хакатон:</strong> Лидеры цифровой трансформации 2025
+            </div>
+        </div>
+
+        <div class="main-card">
+            <div class="section">
+                <h2>🔐 Тест: Авторизация</h2>
+                <div class="api-demo">
+                    <h3>POST /api/auth/login</h3>
+                    <div class="input-group">
+                        <label>Email:</label>
+                        <input type="email" id="loginEmail" value="admin@test.ru">
+                    </div>
+                    <div class="input-group">
+                        <label>Password:</label>
+                        <input type="password" id="loginPassword" value="admin123">
+                    </div>
+                    <button onclick="testLogin()">Войти</button>
+                    <div id="loginResult" class="result" style="display: none;"></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🔍 Тест: Поиск блоков</h2>
+                <div class="api-demo">
+                    <h3>GET /api/blocks/search</h3>
+                    <div class="input-group">
+                        <label>Поисковый запрос:</label>
+                        <input type="text" id="searchQuery" value="амортизация" placeholder="Введите слово для поиска">
+                    </div>
+                    <button onclick="testSearch()">Искать блоки</button>
+                    <div id="searchResult" class="result" style="display: none;"></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📄 Тест: Автоподбор блоков</h2>
+                <div class="api-demo">
+                    <h3>POST /api/policies/auto-select</h3>
+                    <p>Автоматически подбирает блоки для образовательной организации (ГБОУ Школа №1)</p>
+                    <button onclick="testAutoSelect()">Подобрать блоки</button>
+                    <div id="autoSelectResult" class="result" style="display: none;"></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📋 Тест: Список всех блоков</h2>
+                <div class="api-demo">
+                    <h3>GET /api/admin/blocks</h3>
+                    <button onclick="testGetBlocks()">Загрузить все блоки</button>
+                    <div id="blocksResult" class="result" style="display: none;"></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🔌 Тест: Экспорт для 1С</h2>
+                <div class="api-demo">
+                    <h3>GET /api/1c/policies/export</h3>
+                    <button onclick="test1CExport()">Экспортировать для 1С</button>
+                    <div id="1cResult" class="result" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-card">
+            <h2>📌 Все доступные API Endpoints (22 шт.)</h2>
+            
+            <h3 style="color: #667eea; margin-top: 20px;">🔐 Авторизация</h3>
+            <div class="endpoint-list">
+                <div class="endpoint-item">
+                    <div class="method">POST</div>
+                    <div class="path">/api/auth/login</div>
+                </div>
+                <div class="endpoint-item">
+                    <div class="method">POST</div>
+                    <div class="path">/api/auth/register</div>
+                </div>
+                <div class="endpoint-item">
+                    <div class="method">GET</div>
+                    <div class="path">/api/auth/me</div>
+                </div>
+            </div>
+
+            <h3 style="color: #667eea; margin-top: 20px;">👨‍💼 Админ-панель</h3>
+            <div class="endpoint-list">
+                <div class="endpoint-item">
+                    <div class="method">GET</div>
+                    <div class="path">/api/admin/blocks</div>
+                </div>
+                <div class="endpoint-item">
+                    <div class="method">GET</div>
+                    <div class="path">/api/admin/blocks/:id</div>
+                </div>
+                <div class="endpoint-item">
+                    <div class="method">POST</div>
+                    <div class="path">/api/admin/blocks</div>
+                </div>
+                <div class="endpoint-item">
+                    <div class="method">PUT</div>
+                    <div class="path">/api/admin/blocks/:id</div>
+                </div>
+                <div class="endpoint-item">
+                    <div class="method">POST</div>
+                    <div class="path">/api/admin/blocks/:id/approve</div>
+                </div>
+                <div class="endpoint-item">
+                    <div class="method">GET</div>
+                    <div class="path">/api/admin/audit</div>
+                </div>
+            </div>
+
+            <h3 style="color: #667eea; margin-top: 20px;">🔍 Поиск блоков</h3>
+            <div class="endpoint-list">
+                <div class="endpoint-item">
+                    <div class="method">GET</div>
+                    <div class="path">/api/blocks/search</div>
+                </div>
+                <div class="endpoint-item">
+                    <div class="method">GET</div>
+                    <div class="path">/api/blocks/:id</div>
+                </div>
+            </div>
+
+            <h3 style="color: #667eea; margin-top: 20px;">📄 Учётные политики</h3>
+            <div class="endpoint-list">
+                <div class="endpoint-item">
+                    <div class="method">POST</div>
+                    <div class="path">/api/policies/auto-select</div>
+                </div>
+                <div class="endpoint-item">
+                    <div class="method">POST</div>
+                    <div class="path">/api/policies/create</div>
+                </div>
+                <div class="endpoint-item">
+                    <div class="method">GET</div>
+                    <div class="path">/api/policies</div>
+                </div>
+                <div class="endpoint-item">
+                    <div class="method">GET</div>
+                    <div class="path">/api/policies/:id</div>
+                </div>
+                <div class="endpoint-item">
+                    <div class="method">POST</div>
+                    <div class="path">/api/policies/:id/approve</div>
+                </div>
+                <div class="endpoint-item">
+                    <div class="method">GET</div>
+                    <div class="path">/api/policies/:id/download</div>
+                </div>
+            </div>
+
+            <h3 style="color: #667eea; margin-top: 20px;">🔌 Интеграция 1С</h3>
+            <div class="endpoint-list">
+                <div class="endpoint-item">
+                    <div class="method">GET</div>
+                    <div class="path">/api/1c/policies/export</div>
+                </div>
+                <div class="endpoint-item">
+                    <div class="method">POST</div>
+                    <div class="path">/api/1c/sync-status</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function testLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const resultDiv = document.getElementById('loginResult');
+            
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            resultDiv.textContent = 'Загрузка...';
+            
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                resultDiv.className = 'result ' + (data.success ? 'success' : 'error');
+                resultDiv.textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = 'Ошибка: ' + error.message;
+            }
+        }
+
+        async function testSearch() {
+            const query = document.getElementById('searchQuery').value;
+            const resultDiv = document.getElementById('searchResult');
+            
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            resultDiv.textContent = 'Загрузка...';
+            
+            try {
+                const response = await fetch(`/api/blocks/search?q=${encodeURIComponent(query)}`);
+                const data = await response.json();
+                resultDiv.className = 'result ' + (data.success ? 'success' : 'error');
+                resultDiv.textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = 'Ошибка: ' + error.message;
+            }
+        }
+
+        async function testAutoSelect() {
+            const resultDiv = document.getElementById('autoSelectResult');
+            
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            resultDiv.textContent = 'Загрузка...';
+            
+            try {
+                const response = await fetch('/api/policies/auto-select', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({})
+                });
+                
+                const data = await response.json();
+                resultDiv.className = 'result ' + (data.success ? 'success' : 'error');
+                resultDiv.textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = 'Ошибка: ' + error.message;
+            }
+        }
+
+        async function testGetBlocks() {
+            const resultDiv = document.getElementById('blocksResult');
+            
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            resultDiv.textContent = 'Загрузка...';
+            
+            try {
+                const response = await fetch('/api/admin/blocks');
+                const data = await response.json();
+                resultDiv.className = 'result ' + (data.success ? 'success' : 'error');
+                resultDiv.textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = 'Ошибка: ' + error.message;
+            }
+        }
+
+        async function test1CExport() {
+            const resultDiv = document.getElementById('1cResult');
+            
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            resultDiv.textContent = 'Загрузка...';
+            
+            try {
+                const response = await fetch('/api/1c/policies/export');
+                const data = await response.json();
+                resultDiv.className = 'result ' + (data.success ? 'success' : 'error');
+                resultDiv.textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = 'Ошибка: ' + error.message;
+            }
+        }
+
+        // Auto-test при загрузке
+        window.addEventListener('load', () => {
+            console.log('SPACE-Конструктор: НОВАЯ ВЕРСИЯ загружена');
+            console.log('Доступно 22 API endpoints');
+        });
+    </script>
+</body>
+</html>
